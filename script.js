@@ -15,9 +15,22 @@ let currentDiff = 'easy', gameActive = false, distance = 0, speed = 0;
 let timeLeft = 0, bonusVal = 0, coinsCollected = 0, nitroCharges = 0;
 let nitroActive = false, enemies = [], lineOffset = 0, playerColor = "#00d2d3", lastSpawnTime = 0;
 let animationId;
+let deviceTilt = 0; // Para capturar inclinação lateral
 
 const car = { x: 176, y: 550, w: 48, h: 90 };
 const lanes = [70, 150, 230, 310];
+
+// Captura inclinação lateral do celular
+window.addEventListener('deviceorientation', (event) => {
+    deviceTilt = event.gamma; // Graus de inclinação lateral
+});
+
+// Toque na tela para Nitro no mobile
+window.addEventListener('touchstart', (e) => {
+    if (gameActive && menu.style.display === 'none') {
+        if (nitroCharges > 0 && !nitroActive) activateNitro();
+    }
+});
 
 document.querySelectorAll('.color-dot').forEach(dot => {
     dot.addEventListener('click', () => {
@@ -89,15 +102,20 @@ function spawnObject() {
 function update() {
     if (!gameActive) return;
 
+    // Movimento por inclinação (Mobile)
+    if (deviceTilt < -5 && car.x > 55) car.x -= 6;
+    if (deviceTilt > 5 && car.x < 295) car.x += 6;
+
+    // Movimento por Teclado (PC)
+    if ((keys.ArrowLeft || keys.KeyA) && car.x > 55) car.x -= 8;
+    if ((keys.ArrowRight || keys.KeyD) && car.x < 295) car.x += 8;
+
     ctx.fillStyle = '#010103'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#080810'; ctx.fillRect(50, 0, 300, canvas.height);
 
     ctx.setLineDash([35, 65]); ctx.lineDashOffset = -lineOffset;
     ctx.strokeStyle = "rgba(0, 210, 211, 0.15)";
     for(let i=1; i<4; i++) { ctx.beginPath(); ctx.moveTo(50 + (i*75), 0); ctx.lineTo(50 + (i*75), canvas.height); ctx.stroke(); }
-
-    if ((keys.ArrowLeft || keys.KeyA) && car.x > 55) car.x -= 8;
-    if ((keys.ArrowRight || keys.KeyD) && car.x < 295) car.x += 8;
 
     drawVehicle(car.x, car.y, playerColor, true);
 
@@ -123,7 +141,6 @@ function update() {
             if (obj.type === 'coin') { 
                 timeLeft += bonusVal; 
                 coinsCollected++; 
-                // ATUALIZAÇÃO DO CONTADOR NO HUD
                 document.getElementById('liveCoins').innerText = coinsCollected;
                 enemies.splice(i, 1); 
             }
@@ -171,6 +188,11 @@ function gameOver() { showFinalPanel(false); }
 function winGame() { showFinalPanel(true); }
 
 document.getElementById('startBtn').addEventListener('click', () => {
+    // IMPORTANTE: Em iPhones, a permissão do sensor só é dada após um clique do usuário
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission();
+    }
+
     const config = diffSettings[currentDiff];
     gameActive = true;
     distance = 0;
@@ -183,46 +205,10 @@ document.getElementById('startBtn').addEventListener('click', () => {
     car.x = 176;
 
     document.getElementById('timer').innerText = timeLeft;
-    document.getElementById('liveCoins').innerText = "0"; // RESET DO HUD
+    document.getElementById('liveCoins').innerText = "0"; 
     document.getElementById('nitroCount').innerText = "0";
     document.getElementById('statsBoard').style.display = 'none';
     document.getElementById('setup-section').style.display = 'block';
     menu.style.display = 'none';
     update();
 });
-// --- ADAPTAÇÃO PARA ACELERÔMETRO (CELULAR) ---
-
-let tiltX = 0;
-
-// 1. Captura a inclinação do celular
-window.addEventListener('deviceorientation', (event) => {
-    // O 'gamma' representa a inclinação lateral (esquerda/direita) em graus
-    tiltX = event.gamma; 
-});
-
-// 2. Atualiza a posição do carro baseada na inclinação
-// Adicione esta função ou insira dentro do seu update()
-function handleTilt() {
-    if (!gameActive) return;
-
-    // Sensibilidade: se inclinar mais de 5 graus
-    if (tiltX < -5 && car.x > 55) {
-        car.x -= 8; // Move para esquerda
-    } else if (tiltX > 5 && car.x < 295) {
-        car.x += 8; // Move para direita
-    }
-}
-
-// 3. Toque na tela para ativar o Nitro
-window.addEventListener('touchstart', (e) => {
-    if (gameActive && nitroCharges > 0 && !nitroActive) {
-        // Se o menu estiver fechado, qualquer toque ativa o nitro
-        if (menu.style.display === 'none') {
-            activateNitro();
-        }
-    }
-}, { passive: false });
-
-// 4. Modificação necessária no seu update() original:
-// No seu loop update(), logo abaixo de onde você lê o teclado (keys), 
-// chame a função handleTilt();

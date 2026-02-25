@@ -19,9 +19,18 @@ body {
     background: #020205;
 }
 
+/* Ajuste para Celular */
+@media (max-width: 450px) {
+    #game-container {
+        width: 100vw;
+        height: 100vh;
+        border: none;
+    }
+}
+
 .hud { 
     position: absolute; 
-    top: 10px; /* Reduzi um pouco para dar espaço */
+    top: 10px; 
     width: 100%; 
     display: flex; 
     justify-content: space-evenly; 
@@ -31,9 +40,9 @@ body {
 .hud-item { 
     background: rgba(0,0,0,0.85); 
     color: #00d2d3; 
-    padding: 5px 8px; /* Reduzi o padding para caber o novo item */
+    padding: 5px 8px; 
     border: 1px solid #00d2d3; 
-    font-size: 0.55em; /* Fonte ligeiramente menor */
+    font-size: 0.55em; 
     font-weight: bold; 
     text-transform: uppercase;
 }
@@ -178,15 +187,4 @@ body {
 #startBtn:hover { 
     background: #fff; 
     color: #000; 
-}
-@media (max-width: 600px) {
-    #game-container {
-        width: 100vw;
-        height: 100vh;
-        border: none;
-    }
-    canvas {
-        width: 100% !important;
-        height: 100% !important;
-    }
 }
