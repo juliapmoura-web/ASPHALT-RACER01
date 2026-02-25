@@ -1,0 +1,192 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=JetBrains+Mono&display=swap');
+
+body { 
+    background: #000; 
+    margin: 0; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    height: 100vh; 
+    overflow: hidden; 
+    font-family: 'JetBrains Mono', monospace; 
+}
+
+#game-container { 
+    position: relative; 
+    width: 400px; 
+    height: 700px; 
+    border: 2px solid #00d2d3; 
+    background: #020205;
+}
+
+.hud { 
+    position: absolute; 
+    top: 10px; /* Reduzi um pouco para dar espaço */
+    width: 100%; 
+    display: flex; 
+    justify-content: space-evenly; 
+    z-index: 5; 
+}
+
+.hud-item { 
+    background: rgba(0,0,0,0.85); 
+    color: #00d2d3; 
+    padding: 5px 8px; /* Reduzi o padding para caber o novo item */
+    border: 1px solid #00d2d3; 
+    font-size: 0.55em; /* Fonte ligeiramente menor */
+    font-weight: bold; 
+    text-transform: uppercase;
+}
+
+#menu { 
+    position: absolute; 
+    inset: 0; 
+    background: rgba(0, 5, 10, 0.95); 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    z-index: 10; 
+    padding: 20px; 
+}
+
+.cyber-panel { 
+    border: 1px solid #00d2d3; 
+    background: #000; 
+    padding: 25px; 
+    width: 100%; 
+    text-align: center; 
+    box-shadow: 0 0 30px rgba(0,210,211,0.2); 
+}
+
+.glitch-title { 
+    font-family: 'Orbitron', sans-serif; 
+    color: #fff; 
+    font-size: 1.8em; 
+    margin: 0; 
+    text-shadow: 2px 2px #ff4757; 
+}
+
+.scanner { 
+    height: 1px; 
+    background: #00d2d3; 
+    margin: 15px 0; 
+    box-shadow: 0 0 10px #00d2d3; 
+}
+
+.label { 
+    font-size: 0.6em; 
+    color: #00d2d3; 
+    letter-spacing: 2px; 
+    margin: 15px 0 10px; 
+    text-transform: uppercase; 
+}
+
+.options { 
+    display: flex; 
+    justify-content: center; 
+    gap: 10px; 
+    margin-bottom: 10px; 
+}
+
+.color-dot { 
+    width: 30px; 
+    height: 30px; 
+    cursor: pointer; 
+    border: 2px solid transparent; 
+}
+
+.color-dot.active { 
+    border-color: #fff; 
+    box-shadow: 0 0 15px #fff; 
+    transform: scale(1.1); 
+}
+
+.diff-options { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 5px; 
+}
+
+.diff-btn { 
+    background: #0a0a0a; 
+    color: #fff; 
+    border: 1px solid #333; 
+    padding: 12px; 
+    cursor: pointer; 
+    font-size: 0.7em; 
+    transition: 0.2s;
+}
+
+.diff-btn.active { 
+    border-color: #00d2d3; 
+    background: rgba(0, 210, 211, 0.2); 
+    color: #00d2d3; 
+}
+
+.game-over-panel { 
+    border-top: 1px solid #222; 
+    margin-top: 15px; 
+    padding-top: 15px; 
+}
+
+#resultMsg { 
+    font-size: 1.1em; 
+    margin-bottom: 15px; 
+    letter-spacing: 3px; 
+}
+
+.stats-grid { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 10px; 
+}
+
+.stat { 
+    background: #070707; 
+    padding: 10px; 
+    font-size: 0.7em; 
+    border: 1px solid #111; 
+}
+
+.stat span { 
+    color: #555; 
+    display: block; 
+    margin-bottom: 5px; 
+}
+
+.grade { 
+    font-size: 3.5em; 
+    font-family: 'Orbitron'; 
+    color: #f1c40f; 
+    margin-top: 5px; 
+}
+
+#startBtn { 
+    width: 100%; 
+    margin-top: 25px; 
+    padding: 18px; 
+    background: #00d2d3; 
+    border: none; 
+    font-weight: bold; 
+    cursor: pointer; 
+    font-family: 'Orbitron'; 
+    font-size: 0.9em; 
+    text-transform: uppercase; 
+    transition: 0.3s;
+}
+
+#startBtn:hover { 
+    background: #fff; 
+    color: #000; 
+}
+@media (max-width: 600px) {
+    #game-container {
+        width: 100vw;
+        height: 100vh;
+        border: none;
+    }
+    canvas {
+        width: 100% !important;
+        height: 100% !important;
+    }
+}

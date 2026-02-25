@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Asphalt Racer: Edição Brasil</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <div class="hud">
+            <div class="hud-item">TEMPO: <span id="timer">0</span>s</div>
+            <div class="hud-item">META: <span id="dist">0</span>/1200m</div>
+            <div class="hud-item">MOEDAS: <span id="liveCoins">0</span></div>
+            <div class="hud-item">NITRO: <span id="nitroCount">0</span></div>
+        </div>
+        
+        <canvas id="road"></canvas>
+        
+        <div id="menu">
+            <div class="cyber-panel">
+                <h1 id="menuTitle" class="glitch-title">ASPHALT RACER</h1>
+                <div class="scanner"></div>
+
+                <div class="menu-scroll-area">
+                    <div id="setup-section">
+                        <p class="label">ESCOLHA A COR DO NEON</p>
+                        <div class="options">
+                            <div class="color-dot active" data-color="#00d2d3" style="background: #00d2d3;"></div>
+                            <div class="color-dot" data-color="#ff4757" style="background: #ff4757;"></div>
+                            <div class="color-dot" data-color="#f1c40f" style="background: #f1c40f;"></div>
+                            <div class="color-dot" data-color="#a29bfe" style="background: #a29bfe;"></div>
+                        </div>
+
+                        <p class="label">NÍVEL DE DIFICULDADE</p>
+                        <div class="diff-options">
+                            <button class="diff-btn active" data-diff="easy">INICIANTE</button>
+                            <button class="diff-btn" data-diff="normal">PILOTO</button>
+                            <button class="diff-btn" data-diff="hard">LENDÁRIO</button>
+                        </div>
+                    </div>
+
+                    <div id="statsBoard" class="game-over-panel" style="display: none;">
+                        <h2 id="resultMsg">FIM DE PROVA</h2>
+                        <div class="stats-grid">
+                            <div class="stat"><span>DISTÂNCIA</span><br><strong id="finalDist">0</strong>m</div>
+                            <div class="stat"><span>TOTAL MOEDAS</span><br><strong id="finalCoins">0</strong>pt</div>
+                            <div class="stat-full"><span>AVALIAÇÃO</span><br><div id="rankGrade" class="grade">F</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="startBtn">INICIAR CORRIDA</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Asphalt Racer: Edição Brasil</title>
+    <link rel="stylesheet" href="style.css">
+</head>
