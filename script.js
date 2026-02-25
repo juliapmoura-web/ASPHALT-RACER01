@@ -15,23 +15,50 @@ let currentDiff = 'easy', gameActive = false, distance = 0, speed = 0;
 let timeLeft = 0, bonusVal = 0, coinsCollected = 0, nitroCharges = 0;
 let nitroActive = false, enemies = [], lineOffset = 0, playerColor = "#00d2d3", lastSpawnTime = 0;
 let animationId;
-let deviceTilt = 0; // Para capturar inclinação lateral
+
+// Variáveis para controle de toque
+let isTouching = false;
+let touchStartX = 0;
+let carStartX = 0;
 
 const car = { x: 176, y: 550, w: 48, h: 90 };
 const lanes = [70, 150, 230, 310];
 
-// Captura inclinação lateral do celular
-window.addEventListener('deviceorientation', (event) => {
-    deviceTilt = event.gamma; // Graus de inclinação lateral
-});
+// --- EVENTOS DE TOQUE (MOBILE) ---
+canvas.addEventListener('touchstart', (e) => {
+    if (!gameActive) return;
+    isTouching = true;
+    touchStartX = e.touches[0].clientX;
+    carStartX = car.x;
+    e.preventDefault(); 
+}, { passive: false });
 
-// Toque na tela para Nitro no mobile
-window.addEventListener('touchstart', (e) => {
-    if (gameActive && menu.style.display === 'none') {
+canvas.addEventListener('touchmove', (e) => {
+    if (!gameActive || !isTouching) return;
+    let touchCurrentX = e.touches[0].clientX;
+    let diffX = touchCurrentX - touchStartX;
+    
+    // Multiplicador 1.3 para o carro ser levemente mais rápido que o dedo
+    let newX = carStartX + (diffX * 1.3);
+
+    if (newX > 55 && newX < 295) car.x = newX;
+    e.preventDefault();
+}, { passive: false });
+
+canvas.addEventListener('touchend', (e) => {
+    if (!gameActive) return;
+    let touchEndX = e.changedTouches[0].clientX;
+    let totalDiff = Math.abs(touchEndX - touchStartX);
+
+    // Se o dedo quase não se moveu, é um clique (Ativa Nitro)
+    if (totalDiff < 10) {
         if (nitroCharges > 0 && !nitroActive) activateNitro();
     }
-});
+    isTouching = false;
+    e.preventDefault();
+}, { passive: false });
 
+// Seleção de cores e dificuldade (mantidos)
 document.querySelectorAll('.color-dot').forEach(dot => {
     dot.addEventListener('click', () => {
         document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
@@ -48,6 +75,7 @@ document.querySelectorAll('.diff-btn').forEach(btn => {
     });
 });
 
+// Teclado para PC
 const keys = {};
 window.addEventListener('keydown', e => { 
     keys[e.code] = true;
@@ -65,19 +93,15 @@ function drawVehicle(x, y, color, isPlayer = false) {
     ctx.save();
     ctx.translate(x + 24, y + 45);
     ctx.shadowBlur = 15; ctx.shadowColor = color;
-    
     let bodyGrad = ctx.createLinearGradient(-24, 0, 24, 0);
     bodyGrad.addColorStop(0, "#050505"); bodyGrad.addColorStop(0.5, "#222"); bodyGrad.addColorStop(1, "#050505");
     ctx.fillStyle = bodyGrad;
     ctx.beginPath(); ctx.roundRect(-22, -43, 44, 86, 10); ctx.fill();
     ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
-
     ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,255,255,0.1)";
     ctx.fillRect(-16, -25, 32, 20);
-
     ctx.fillStyle = isPlayer ? "#ff0000" : color;
     ctx.fillRect(-18, 38, 10, 3); ctx.fillRect(8, 38, 10, 3);
-    
     if(isPlayer && nitroActive) {
         ctx.fillStyle = "#00fbff"; ctx.fillRect(-10, 42, 20, 30 * Math.random());
     }
@@ -87,14 +111,11 @@ function drawVehicle(x, y, color, isPlayer = false) {
 function spawnObject() {
     const currentTime = Date.now();
     if (currentTime - lastSpawnTime < diffSettings[currentDiff].gap) return;
-
     let laneIndex = Math.floor(Math.random() * 4);
     let rand = Math.random();
     let type = 'enemy', color = `hsl(${Math.random() * 360}, 70%, 50%)`;
-
     if(rand > 0.94) { type = 'turbo'; color = '#00d2d3'; }
     else if(rand > 0.60) { type = 'coin'; color = '#f1c40f'; } 
-
     enemies.push({ x: lanes[laneIndex] - 24, y: -100, lane: laneIndex, type, color, s: speed * 0.6 });
     lastSpawnTime = currentTime;
 }
@@ -102,20 +123,16 @@ function spawnObject() {
 function update() {
     if (!gameActive) return;
 
-    // Movimento por inclinação (Mobile)
-    if (deviceTilt < -5 && car.x > 55) car.x -= 6;
-    if (deviceTilt > 5 && car.x < 295) car.x += 6;
-
-    // Movimento por Teclado (PC)
-    if ((keys.ArrowLeft || keys.KeyA) && car.x > 55) car.x -= 8;
-    if ((keys.ArrowRight || keys.KeyD) && car.x < 295) car.x += 8;
-
     ctx.fillStyle = '#010103'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#080810'; ctx.fillRect(50, 0, 300, canvas.height);
 
     ctx.setLineDash([35, 65]); ctx.lineDashOffset = -lineOffset;
     ctx.strokeStyle = "rgba(0, 210, 211, 0.15)";
     for(let i=1; i<4; i++) { ctx.beginPath(); ctx.moveTo(50 + (i*75), 0); ctx.lineTo(50 + (i*75), canvas.height); ctx.stroke(); }
+
+    // Movimento Teclado (PC)
+    if ((keys.ArrowLeft || keys.KeyA) && car.x > 55) car.x -= 8;
+    if ((keys.ArrowRight || keys.KeyD) && car.x < 295) car.x += 8;
 
     drawVehicle(car.x, car.y, playerColor, true);
 
@@ -165,19 +182,15 @@ setInterval(() => {
 function showFinalPanel(isWin) {
     gameActive = false;
     cancelAnimationFrame(animationId);
-    
     const menuTitle = document.getElementById('menuTitle');
     menuTitle.innerText = isWin ? "VITÓRIA" : "DERROTA";
     menuTitle.style.color = isWin ? "#2ecc71" : "#ff4757";
-
     document.getElementById('resultMsg').innerText = isWin ? "MISSÃO CONCLUÍDA" : "FALHA NO MOTOR";
     document.getElementById('finalDist').innerText = Math.floor(distance);
     document.getElementById('finalCoins').innerText = coinsCollected;
-
     let rank = isWin ? "S" : (distance > 800 ? "A" : "B");
     document.getElementById('rankGrade').innerText = rank;
     document.getElementById('rankGrade').style.color = isWin ? "#f1c40f" : "#ff4757";
-    
     document.getElementById('setup-section').style.display = 'none';
     document.getElementById('statsBoard').style.display = 'block';
     menu.style.display = 'flex';
@@ -188,11 +201,6 @@ function gameOver() { showFinalPanel(false); }
 function winGame() { showFinalPanel(true); }
 
 document.getElementById('startBtn').addEventListener('click', () => {
-    // IMPORTANTE: Em iPhones, a permissão do sensor só é dada após um clique do usuário
-    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission();
-    }
-
     const config = diffSettings[currentDiff];
     gameActive = true;
     distance = 0;
@@ -203,7 +211,6 @@ document.getElementById('startBtn').addEventListener('click', () => {
     timeLeft = config.time;
     bonusVal = config.bonusTime;
     car.x = 176;
-
     document.getElementById('timer').innerText = timeLeft;
     document.getElementById('liveCoins').innerText = "0"; 
     document.getElementById('nitroCount').innerText = "0";
